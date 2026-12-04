@@ -19,7 +19,7 @@
   when: not install_result.changed
 
 - name: Add RMW_IMPLEMENTATION to .bashrc
-  become: true
+  become: "{{ item.startswith('/etc/') }}" # write the user's own .bashrc as the user, not as root
   ansible.builtin.lineinfile:
     dest: "{{ item }}"
     line: export RMW_IMPLEMENTATION={{ rmw_implementation }}
@@ -27,5 +27,5 @@
     create: true
     mode: "0644"
   loop:
-    - ~/.bashrc
+    - "{{ ansible_user_dir }}/.bashrc"
     - /etc/skel/.bashrc

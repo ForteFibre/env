@@ -6,14 +6,15 @@
     state: latest
     update_cache: true
 
-# ref: https://github.com/ansible/ansible-lint/issues/1780
-- name: Check if git lfs is installed # https://github.com/git-lfs/git-lfs/issues/901
-  community.general.git_config:
-    list_all: true
-    scope: global
-  register: git_lfs__git_global_config
+# https://github.com/git-lfs/git-lfs/issues/901
+# Plain git command: community.general.git_config's list_all was removed in newer collections.
+- name: Check if git lfs is installed
+  ansible.builtin.command: git config --global --get filter.lfs.required
+  register: git_lfs__filter_required
+  failed_when: git_lfs__filter_required.rc not in [0, 1]
+  changed_when: false
 
 - name: Setup Git LFS
   ansible.builtin.command: git lfs install
-  when: "'filter.lfs.required' not in git_lfs__git_global_config.config_values"
+  when: git_lfs__filter_required.rc != 0
   changed_when: true
