@@ -5,10 +5,19 @@
     mode: "0644"
   become: true
 
-- name: Install odrivetool using pip
-  ansible.builtin.pip:
-    name:
-      - odrive
-      - matplotlib
+# System-wide pip is blocked by PEP 668 (Ubuntu 24.04+), so install odrivetool into its own venv with pipx.
+- name: Install odrivetool using pipx
+  community.general.pipx:
+    name: odrive
     state: present
-  become: true
+    executable: pipx
+  become: false
+
+- name: Inject matplotlib into odrivetool venv
+  community.general.pipx:
+    name: odrive
+    state: inject
+    inject_packages:
+      - matplotlib
+    executable: pipx
+  become: false

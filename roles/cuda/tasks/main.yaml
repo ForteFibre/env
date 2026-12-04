@@ -38,7 +38,7 @@
     name:
       - cuda-nvprof-{{ cuda__dash_case_cuda_version }}
     update_cache: true
-  when: cuda_architecture.stdout == "x86_64"
+  when: cuda_architecture.stdout == "x86_64" and (cuda__major_version | int) < 13 # nvprof was removed in CUDA 13
 
 - name: Install cuda-drivers
   become: true

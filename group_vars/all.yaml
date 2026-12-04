@@ -1,0 +1,26 @@
+# Defaults that depend on the Ubuntu version.
+# Every value can be overridden by uncommenting it in amd64.env (passed as --extra-vars).
+env__ubuntu_profiles:
+  "22.04":
+    rosdistro: humble
+    cuda_version: "12.4"
+    cudnn_version: 8.9.7.29-1+cuda12.2
+    tensorrt_version: 10.8.0.43-1+cuda12.8
+  "24.04":
+    rosdistro: jazzy
+    cuda_version: "12.4"
+    cudnn_version: 8.9.7.29-1+cuda12.2
+    tensorrt_version: 10.8.0.43-1+cuda12.8
+  "26.04":
+    rosdistro: lyrical
+    cuda_version: "13.5"
+    cudnn_version: 9.29.0.40-1
+    tensorrt_version: 11.5.0.63-1+cuda13.5
+
+env__supported_ubuntu_versions: "{{ env__ubuntu_profiles.keys() | list }}"
+env__ubuntu_profile: "{{ env__ubuntu_profiles[ansible_distribution_version] | default({}) }}"
+
+rosdistro: "{{ env__ubuntu_profile.rosdistro }}"
+cuda_version: "{{ env__ubuntu_profile.cuda_version }}"
+cudnn_version: "{{ env__ubuntu_profile.cudnn_version }}"
+tensorrt_version: "{{ env__ubuntu_profile.tensorrt_version }}"
