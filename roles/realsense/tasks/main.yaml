@@ -38,12 +38,14 @@
   changed_when: false
   check_mode: false
 
+# CHECK_FOR_UPDATES=OFF: the libcurl bundled for the update check of the viewer
+# fails to link on Ubuntu 26.04 (missing -lpsl -lidn2).
 - name: Build SDK
   ansible.builtin.shell: |
     cd /tmp/librealsense
-    mkdir build
+    mkdir -p build
     cd build
-    cmake .. -DFORCE_LIBUVC=true -DCMAKE_BUILD_TYPE=Release -DBUILD_WITH_CUDA={{ (cuda_check.rc == 0) | ternary("ON", "OFF") }}
+    cmake .. -DFORCE_LIBUVC=true -DCMAKE_BUILD_TYPE=Release -DBUILD_WITH_CUDA={{ (cuda_check.rc == 0) | ternary("ON", "OFF") }} -DCHECK_FOR_UPDATES=OFF
     make -j$(nproc)
   register: build_result
   changed_when: build_result.rc == 0
