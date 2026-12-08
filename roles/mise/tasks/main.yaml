@@ -1,0 +1,63 @@
+# https://mise.jdx.dev/installing-mise.html#apt
+# Ubuntu 24.04 gets mise through extrepo; the jdxcode/mise PPA only has packages from 26.04.
+- name: Install extrepo
+  become: true
+  ansible.builtin.apt:
+    name: extrepo
+    update_cache: true
+  when: ansible_distribution_version is version('26.04', '<')
+
+- name: Enable mise apt repository with extrepo
+  become: true
+  ansible.builtin.command:
+    cmd: extrepo enable mise
+    creates: /etc/apt/sources.list.d/extrepo_mise.sources
+  when: ansible_distribution_version is version('26.04', '<')
+
+# Not apt_repository's ppa: form: it asks the Launchpad API for the key, and fails whenever that API is down.
+- name: Authorize mise PPA signing key
+  become: true
+  ansible.builtin.shell:
+    cmd: >-
+      set -o pipefail &&
+      curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&options=mr&search=0x{{ mise__ppa_key_fingerprint }}"
+      | gpg --batch --yes --dearmor -o /etc/apt/keyrings/mise-ppa.gpg
+    executable: /bin/bash
+    creates: /etc/apt/keyrings/mise-ppa.gpg
+  when: ansible_distribution_version is version('26.04', '>=')
+
+- name: Add mise PPA
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/mise-ppa.sources
+    content: |
+      Types: deb
+      URIs: https://ppa.launchpadcontent.net/jdxcode/mise/ubuntu
+      Suites: {{ ansible_distribution_release }}
+      Components: main
+      Signed-By: /etc/apt/keyrings/mise-ppa.gpg
+    mode: "0644"
+  when: ansible_distribution_version is version('26.04', '>=')
+
+- name: Install mise
+  become: true
+  ansible.builtin.apt:
+    name: mise
+    state: latest
+    update_cache: true
+
+- name: Activate mise in .bashrc
+  ansible.builtin.lineinfile:
+    dest: "{{ ansible_user_dir }}/.bashrc"
+    line: eval "$(mise activate bash)"
+    state: present
+    create: true
+    mode: "0644"
+
+# uv, node and pnpm follow the latest releases, so put them in the global config.
+# Do not install python with mise: it would be on PATH and break ROS 2 builds.
+# Leave an existing global config alone.
+- name: Install uv, node and pnpm with mise
+  ansible.builtin.command:
+    cmd: mise use -g uv@latest node@lts pnpm@latest
+    creates: "{{ ansible_user_dir }}/.config/mise/config.toml"

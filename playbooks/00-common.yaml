@@ -17,3 +17,4 @@
     - role: rmw_implementation
     - role: build_tools
     - role: dev_tools
+    - role: mise
