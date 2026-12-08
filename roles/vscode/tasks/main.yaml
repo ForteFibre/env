@@ -1,16 +1,45 @@
+# apt-key (ansible.builtin.apt_key) was removed in apt 3 (Ubuntu 26.04).
+# Follow https://code.visualstudio.com/docs/setup/linux : the same keyring and .sources file the code package itself uses.
+- name: Install dependencies for setting up apt sources
+  become: true
+  ansible.builtin.apt:
+    name:
+      - curl
+      - gnupg
+    update_cache: true
+
 - name: Authorize Microsoft GPG key
   become: true
-  ansible.builtin.apt_key:
-    url: https://packages.microsoft.com/keys/microsoft.asc
-    state: present
+  ansible.builtin.shell:
+    cmd: set -o pipefail && curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --batch --yes --dearmor -o /usr/share/keyrings/microsoft.gpg
+    executable: /bin/bash
+    creates: /usr/share/keyrings/microsoft.gpg
+
+- name: Set permissions for Microsoft GPG key
+  become: true
+  ansible.builtin.file:
+    path: /usr/share/keyrings/microsoft.gpg
+    mode: "0644"
+
+# The old one-line entry has no signed-by and would conflict with vscode.sources.
+- name: Remove old Visual Studio Code apt source
+  become: true
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/vscode.list
+    state: absent
 
 - name: Add Visual Studio Code apt repository to source list
   become: true
-  ansible.builtin.apt_repository:
-    repo: deb [arch=amd64] http://packages.microsoft.com/repos/code stable main
-    filename: vscode
-    state: present
-    update_cache: true
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/vscode.sources
+    content: |
+      Types: deb
+      URIs: https://packages.microsoft.com/repos/code
+      Suites: stable
+      Components: main
+      Architectures: amd64,arm64,armhf
+      Signed-By: /usr/share/keyrings/microsoft.gpg
+    mode: "0644"
 
 - name: Install Visual Studio Code
   become: true

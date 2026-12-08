@@ -1,0 +1,14 @@
+# Defaults. Every value can be overridden by uncommenting it in amd64.env (passed as --extra-vars).
+
+# ROS 2 distribution for each supported Ubuntu version.
+env__rosdistros:
+  "24.04": jazzy
+  "26.04": lyrical
+
+env__supported_ubuntu_versions: "{{ env__rosdistros.keys() | list }}"
+rosdistro: "{{ env__rosdistros[ansible_distribution_version] }}"
+
+# The same versions are available in the ubuntu2404 and ubuntu2604 CUDA repositories.
+cuda_version: "13.5"
+cudnn_version: 9.29.0.40-1
+tensorrt_version: 11.5.0.63-1+cuda13.5

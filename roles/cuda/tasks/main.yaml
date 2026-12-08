@@ -38,7 +38,7 @@
     name:
       - cuda-nvprof-{{ cuda__dash_case_cuda_version }}
     update_cache: true
-  when: cuda_architecture.stdout == "x86_64"
+  when: cuda_architecture.stdout == "x86_64" and (cuda__major_version | int) < 13 # nvprof was removed in CUDA 13
 
 - name: Install cuda-drivers
   become: true
@@ -49,7 +49,7 @@
   when: cuda_install_drivers | bool
 
 - name: Add PATH to .bashrc
-  become: true
+  become: "{{ item.startswith('/etc/') }}" # write the user's own .bashrc as the user, not as root
   ansible.builtin.lineinfile:
     dest: "{{ item }}"
     line: export PATH="/usr/local/cuda/bin:$PATH"
@@ -57,11 +57,11 @@
     create: true
     mode: "0644"
   loop:
-    - ~/.bashrc
+    - "{{ ansible_user_dir }}/.bashrc"
     - /etc/skel/.bashrc
 
 - name: Add LD_LIBRARY_PATH to bashrc
-  become: true
+  become: "{{ item.startswith('/etc/') }}" # write the user's own .bashrc as the user, not as root
   ansible.builtin.lineinfile:
     dest: "{{ item }}"
     line: export LD_LIBRARY_PATH="/usr/local/cuda/lib64:$LD_LIBRARY_PATH"
@@ -69,7 +69,7 @@
     create: true
     mode: "0644"
   loop:
-    - ~/.bashrc
+    - "{{ ansible_user_dir }}/.bashrc"
     - /etc/skel/.bashrc
 
 - name: Create Vulkan directory

@@ -1,0 +1,18 @@
+tensorrt__cuda_major_version: '{{ cuda_version.split(".")[0] }}'
+tensorrt__cudnn_major_version: '{{ cudnn_version.split(".")[0] }}'
+tensorrt__major_version: '{{ tensorrt_version.split(".")[0] }}'
+
+# cuDNN 9 packages carry the CUDA major version in their names (e.g. libcudnn9-cuda-13).
+tensorrt__cudnn_package: libcudnn{{ tensorrt__cudnn_major_version }}-cuda-{{ tensorrt__cuda_major_version }}
+tensorrt__cudnn_dev_package: libcudnn{{ tensorrt__cudnn_major_version }}-dev-cuda-{{ tensorrt__cuda_major_version }}
+
+tensorrt__runtime_packages:
+  - libnvinfer{{ tensorrt__major_version }}
+  - libnvinfer-plugin{{ tensorrt__major_version }}
+  - libnvonnxparsers{{ tensorrt__major_version }}
+tensorrt__dev_packages:
+  - libnvinfer-dev
+  - libnvinfer-plugin-dev
+  - libnvinfer-headers-dev
+  - libnvinfer-headers-plugin-dev
+  - libnvonnxparsers-dev
