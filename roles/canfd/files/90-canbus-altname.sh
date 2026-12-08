@@ -19,12 +19,10 @@ fi
 
     PARENT_NET_DIR="/sys/class/net/$ORIG_NAME/device/net"
     CH_INDEX=0
-    CH_TOTAL=1
 
-    # チャンネル総数と現在のチャンネルインデックスを特定
+    # 現在のチャンネルインデックスを特定
     if [ -d "$PARENT_NET_DIR" ]; then
         CAN_DEVS=$(/usr/bin/ls "$PARENT_NET_DIR" | /usr/bin/grep '^can' | /usr/bin/sort -V || true)
-        CH_TOTAL=$(echo "$CAN_DEVS" | /usr/bin/grep -c '^can' || true)
 
         for dev in $CAN_DEVS; do
             if [ "$dev" = "$ORIG_NAME" ]; then
@@ -46,12 +44,8 @@ fi
             DEV_SUFFIX=".${COUNTER}"
         fi
 
-        # チャンネル総数に応じて末尾のフォーマットを切り替え
-        if [ "$CH_TOTAL" -gt 1 ]; then
-            TARGET_ALTNAME="${HW_ID}${DEV_SUFFIX}c${CH_INDEX}"
-        else
-            TARGET_ALTNAME="${HW_ID}${DEV_SUFFIX}"
-        fi
+        # チャンネルが 1 本でも c<channel> を付ける（ファームウェアのチャンネル数が変わっても名前が変わらない）
+        TARGET_ALTNAME="${HW_ID}${DEV_SUFFIX}c${CH_INDEX}"
 
         # 生成した altname がシステム上に存在しないか確認
         if ! /usr/sbin/ip link show dev "$TARGET_ALTNAME" >/dev/null 2>&1; then
