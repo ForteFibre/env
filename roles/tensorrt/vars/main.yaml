@@ -2,16 +2,17 @@ tensorrt__cuda_major_version: '{{ cuda_version.split(".")[0] }}'
 tensorrt__cudnn_major_version: '{{ cudnn_version.split(".")[0] }}'
 tensorrt__major_version: '{{ tensorrt_version.split(".")[0] }}'
 
-# cuDNN 9+ packages carry the CUDA major version in their names (e.g. libcudnn9-cuda-13).
-tensorrt__cudnn_suffix: '{{ "-cuda-" + tensorrt__cuda_major_version if (tensorrt__cudnn_major_version | int) >= 9 else "" }}'
-tensorrt__cudnn_package: libcudnn{{ tensorrt__cudnn_major_version }}{{ tensorrt__cudnn_suffix }}
-tensorrt__cudnn_dev_package: libcudnn{{ tensorrt__cudnn_major_version }}-dev{{ tensorrt__cudnn_suffix }}
+# cuDNN 9 packages carry the CUDA major version in their names (e.g. libcudnn9-cuda-13).
+tensorrt__cudnn_package: libcudnn{{ tensorrt__cudnn_major_version }}-cuda-{{ tensorrt__cuda_major_version }}
+tensorrt__cudnn_dev_package: libcudnn{{ tensorrt__cudnn_major_version }}-dev-cuda-{{ tensorrt__cuda_major_version }}
 
-# libnvparsers was removed in TensorRT 10.
-tensorrt__runtime_packages: >-
-  {{ (['libnvinfer', 'libnvinfer-plugin', 'libnvonnxparsers']
-      + (['libnvparsers'] if (tensorrt__major_version | int) < 10 else []))
-     | map('regex_replace', '$', tensorrt__major_version) | list }}
-tensorrt__dev_packages: >-
-  {{ ['libnvinfer-dev', 'libnvinfer-plugin-dev', 'libnvinfer-headers-dev', 'libnvinfer-headers-plugin-dev', 'libnvonnxparsers-dev']
-     + (['libnvparsers-dev'] if (tensorrt__major_version | int) < 10 else []) }}
+tensorrt__runtime_packages:
+  - libnvinfer{{ tensorrt__major_version }}
+  - libnvinfer-plugin{{ tensorrt__major_version }}
+  - libnvonnxparsers{{ tensorrt__major_version }}
+tensorrt__dev_packages:
+  - libnvinfer-dev
+  - libnvinfer-plugin-dev
+  - libnvinfer-headers-dev
+  - libnvinfer-headers-plugin-dev
+  - libnvonnxparsers-dev

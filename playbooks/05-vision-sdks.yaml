@@ -13,5 +13,3 @@
           - rmw_implementation: "{{ rmw_implementation }}"
   roles:
     - role: realsense
-    - role: azure_kinect
-      when: ansible_distribution_version == '22.04' # Only supported on Ubuntu 22.04

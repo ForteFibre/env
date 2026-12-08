@@ -42,14 +42,9 @@ fi
 # Install ansible
 python3 -m pipx ensurepath
 export PATH="${PIPX_BIN_DIR:=$HOME/.local/bin}:$PATH"
-# ansible-core 2.15 (ansible 8) breaks on Python 3.14 (Ubuntu 26.04),
-# while newer ansible-core needs Python 3.12+ (not on Ubuntu 22.04).
-if python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)'; then
-    ANSIBLE_SPEC="ansible==13.*"
-else
-    ANSIBLE_SPEC="ansible==8.*"
-fi
-pipx install --include-deps --force "$ANSIBLE_SPEC"
+# ansible-core 2.15 (ansible 8) breaks on Python 3.14 (Ubuntu 26.04).
+# ansible 13 (ansible-core 2.20) needs Python 3.12+ (Ubuntu 24.04+).
+pipx install --include-deps --force "ansible==13.*"
 
 # Create map for default selected playbook
 declare -A PLAYBOOK_MAP
